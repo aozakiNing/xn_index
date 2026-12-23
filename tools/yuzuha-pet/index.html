@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>浮波柚叶 Q 版桌宠 · 量子工坊 | aozakining</title>
+  <meta name="description" content="浮波柚叶 Q 版桌宠：14 组表情动作、点击摸头互动与任务状态联动，支持 Windows 版 TRAE 和 Codex。" />
+  <meta name="theme-color" content="#060913" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23ff007f'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E6%9F%9A%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'PingFang SC', 'Microsoft YaHei', 'system-ui', 'sans-serif'],
+            display: ['Orbitron', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            void: '#060913',
+            neonCyan: '#00f2fe',
+            neonPurple: '#7b2cbf',
+            neonPink: '#ff007f'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { --bg-void:#060913; --neon-cyan:#00f2fe; --neon-pink:#ff007f; }
+    * { box-sizing:border-box; scrollbar-width:thin; scrollbar-color:#ff007f #060913; }
+    html { scroll-behavior:smooth; }
+    body { background:var(--bg-void); color:#e2e8f0; overflow-x:hidden; font-family:Inter,'PingFang SC','Microsoft YaHei',system-ui,sans-serif; }
+    body::before { content:''; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.16; background-image:linear-gradient(rgba(0,242,254,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(0,242,254,.09) 1px,transparent 1px); background-size:54px 54px; mask-image:linear-gradient(to bottom,black,transparent 78%); }
+    .glass-panel { background:rgba(13,19,38,.72); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:1px solid rgba(255,255,255,.09); box-shadow:0 8px 32px rgba(0,0,0,.45); }
+    .orb { position:fixed; border-radius:50%; filter:blur(120px); z-index:0; pointer-events:none; opacity:.25; animation:floatOrb 18s ease-in-out infinite alternate; }
+    .orb-a { width:520px; height:520px; background:radial-gradient(circle,#ff007f,transparent 70%); top:-160px; left:-140px; }
+    .orb-b { width:480px; height:480px; background:radial-gradient(circle,var(--neon-cyan),transparent 70%); bottom:-160px; right:-140px; animation-delay:-6s; }
+    @keyframes floatOrb { 0%{transform:translate(0,0) scale(1)} 100%{transform:translate(30px,-24px) scale(1.12)} }
+    .brand-text { background:linear-gradient(100deg,#ffe1ed 0%,#ff70b5 42%,var(--neon-cyan) 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+    .btn-glow { box-shadow:0 10px 40px -10px rgba(255,0,127,.7); transition:transform .2s ease,box-shadow .2s ease; }
+    .btn-glow:hover { transform:translateY(-3px); box-shadow:0 18px 50px -10px rgba(255,0,127,.85); }
+    .stage { background-color:#080e20; background-image:linear-gradient(45deg,rgba(255,255,255,.025) 25%,transparent 25%),linear-gradient(-45deg,rgba(255,255,255,.025) 25%,transparent 25%),linear-gradient(45deg,transparent 75%,rgba(255,255,255,.025) 75%),linear-gradient(-45deg,transparent 75%,rgba(255,255,255,.025) 75%); background-size:30px 30px; background-position:0 0,0 15px,15px -15px,-15px 0; touch-action:manipulation; }
+    .stage:focus-visible { outline:2px solid var(--neon-cyan); outline-offset:3px; }
+    .motion { width:170px; height:170px; animation:breathe 3.2s ease-in-out infinite; will-change:transform; transition:width .25s,height .25s; }
+    .motion.old { width:85px; height:85px; }
+    @keyframes breathe { 0%,100%{transform:translateY(-3px)} 50%{transform:translateY(3px)} }
+    .pose,.face { width:100%; height:100%; }
+    .pose { transform-origin:50% 88%; filter:drop-shadow(0 10px 14px rgba(255,0,127,.18)); }
+    .face { position:relative; transition:transform .12s ease-out; }
+    .face img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; user-select:none; }
+    .face img[hidden] { display:none; }
+    .tile { border:1px solid rgba(255,255,255,.09); border-radius:14px; padding:8px 4px 7px; background:rgba(255,255,255,.025); cursor:pointer; text-align:center; transition:.18s; }
+    .tile:hover,.tile.active { border-color:rgba(255,0,127,.65); background:rgba(255,0,127,.09); transform:translateY(-2px); }
+    .tile:focus-visible { outline:2px solid var(--neon-cyan); outline-offset:2px; }
+    .tile img { width:100%; aspect-ratio:1; object-fit:contain; display:block; }
+    .tile span { display:block; font-size:11px; color:#a8b3c7; margin-top:2px; }
+    .tile.active span { color:#ff9ac8; }
+    .size-btn.active { border-color:rgba(0,242,254,.55); background:rgba(0,242,254,.1); color:var(--neon-cyan); }
+    .fade-up { opacity:0; transform:translateY(18px); transition:opacity .7s ease,transform .7s ease; }
+    .fade-up.in { opacity:1; transform:translateY(0); }
+    .mono { font-family:'JetBrains Mono',monospace; }
+    @media (prefers-reduced-motion:reduce) { html{scroll-behavior:auto}.orb,.motion{animation:none}.fade-up{opacity:1;transform:none;transition:none} }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="orb orb-a"></div>
+  <div class="orb orb-b"></div>
+
+  <header class="relative z-10 max-w-6xl mx-auto px-5 py-6 flex items-center justify-between gap-4">
+    <a href="../../index.html" class="flex items-center gap-2.5 text-slate-300 hover:text-white transition-colors">
+      <i class="fa-solid fa-arrow-left text-sm"></i>
+      <span class="text-sm mono">返回数字枢纽</span>
+    </a>
+    <span class="mono text-[10px] sm:text-[11px] text-neonPink border border-neonPink/30 bg-neonPink/5 px-2.5 py-1 rounded-full whitespace-nowrap">QUANTUM WORKSHOP // 006</span>
+  </header>
+
+  <main class="relative z-10 max-w-6xl mx-auto px-5 pb-24">
+    <section class="fade-up pt-8 md:pt-14 text-center">
+      <div class="inline-flex items-center gap-2 mono text-[11px] text-neonCyan border border-neonCyan/30 bg-neonCyan/5 px-3 py-1.5 rounded-full mb-6">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> DESKTOP COMPANION · V2
+      </div>
+      <img src="./assets/idle.png" alt="浮波柚叶 Q 版形象" class="w-32 h-32 md:w-40 md:h-40 object-contain mx-auto mb-3 drop-shadow-[0_16px_24px_rgba(255,0,127,.22)]" />
+      <h1 class="font-display text-4xl md:text-6xl font-black tracking-tight mb-3">
+        <span class="brand-text">浮波柚叶</span>
+      </h1>
+      <p class="text-slate-200 text-lg md:text-xl font-semibold mb-3">Q 版桌宠 · 大头版</p>
+      <p class="text-slate-400 text-sm max-w-2xl mx-auto leading-relaxed mb-7">
+        把柚叶装进 TRAE 与 Codex。14 组表情动作，会呼吸、眨眼、挥手，也会在你点击时给出随机反应。
+      </p>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <a href="./yuzuha-pet-setup.zip" download class="btn-glow inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-neonPink hover:bg-pink-500 text-white font-bold text-sm">
+          <i class="fa-solid fa-download"></i> 下载 Windows 安装包
+        </a>
+        <a href="#playground" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 font-semibold text-sm transition-colors">
+          在线逗一逗 <i class="fa-solid fa-arrow-down"></i>
+        </a>
+      </div>
+      <p class="mono text-[11px] text-slate-600 mt-4">WINDOWS · TRAE + CODEX · ZIP 14.96 MiB</p>
+      <div class="flex flex-wrap justify-center gap-2 mt-7">
+        <span class="px-3 py-1 rounded-full text-[11px] bg-neonPink/10 text-pink-300 border border-neonPink/25">大头 Q 版</span>
+        <span class="px-3 py-1 rounded-full text-[11px] bg-purple-500/10 text-purple-300 border border-purple-400/25">14 组表情动作</span>
+        <span class="px-3 py-1 rounded-full text-[11px] bg-cyan-500/10 text-cyan-300 border border-cyan-400/25">任务状态联动</span>
+        <span class="px-3 py-1 rounded-full text-[11px] bg-emerald-500/10 text-emerald-300 border border-emerald-400/25">自动备份可回滚</span>
+      </div>
+    </section>
+
+    <section id="playground" class="fade-up pt-20 md:pt-24 scroll-mt-6">
+      <div class="flex items-end justify-between mb-8">
+        <div>
+          <p class="mono text-xs text-neonPink mb-2">// INTERACTIVE PREVIEW</p>
+          <h2 class="font-display text-2xl md:text-3xl font-bold text-white">移动鼠标靠近，点击摸摸头</h2>
+          <p class="text-xs text-slate-500 mt-2">网页演示表情与互动；任务状态联动请安装后在客户端中体验。</p>
+        </div>
+      </div>
+      <div class="glass-panel rounded-3xl p-5 md:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-7 items-start">
+          <div class="stage relative h-[360px] md:h-[430px] rounded-2xl border border-white/10 grid place-items-center overflow-hidden cursor-pointer select-none" id="stage" role="button" tabindex="0" aria-label="与浮波柚叶互动，点击或按回车摸摸头">
+            <span class="absolute left-4 top-4 px-3 py-1.5 rounded-full bg-black/45 border border-white/10 text-slate-400 text-[11px] backdrop-blur-md">
+              <i class="fa-solid fa-arrow-pointer mr-1.5 text-neonCyan"></i>靠近看看 · 点击摸头
+            </span>
+            <div class="absolute w-52 h-52 rounded-full bg-neonPink/10 blur-3xl pointer-events-none"></div>
+            <div class="motion relative" id="motion">
+              <div class="pose" id="pose">
+                <div class="face" id="face">
+                  <img id="idle" src="./assets/idle.png" alt="默认" draggable="false" />
+                  <img id="calm" src="./assets/calm.png" alt="微笑闭眼" draggable="false" hidden />
+                  <img id="happy" src="./assets/happy.png" alt="开心" draggable="false" hidden />
+                  <img id="surprised" src="./assets/surprised.png" alt="惊讶" draggable="false" hidden />
+                  <img id="sleepy" src="./assets/sleepy.png" alt="困倦" draggable="false" hidden />
+                  <img id="wink" src="./assets/wink.png" alt="眨眼比心" draggable="false" hidden />
+                  <img id="shy" src="./assets/shy.png" alt="害羞" draggable="false" hidden />
+                  <img id="angry" src="./assets/angry.png" alt="生气" draggable="false" hidden />
+                  <img id="star" src="./assets/star.png" alt="星星眼" draggable="false" hidden />
+                  <img id="wave" src="./assets/wave.png" alt="挥手" draggable="false" hidden />
+                  <img id="think" src="./assets/think.png" alt="思考" draggable="false" hidden />
+                  <img id="busy" src="./assets/busy.png" alt="专注工作" draggable="false" hidden />
+                  <img id="cheer" src="./assets/cheer.png" alt="欢呼" draggable="false" hidden />
+                  <img id="eat" src="./assets/eat.png" alt="吃点心" draggable="false" hidden />
+                </div>
+              </div>
+            </div>
+            <span class="absolute right-4 bottom-4 px-3 py-1.5 rounded-full bg-black/45 border border-white/10 text-slate-500 mono text-[10px]" id="actual">V2 · ABOUT 150 PX</span>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-2">
+              <h3 class="font-bold text-white text-sm flex items-center gap-2"><i class="fa-solid fa-face-smile text-neonPink"></i>全部表情 / 动作</h3>
+              <span class="mono text-[10px] text-slate-600">14 FRAMES</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">点任意卡片，可以单独预览 4 秒。</p>
+            <div class="grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-4 gap-2" id="grid"></div>
+            <div class="flex flex-wrap items-center gap-2 mt-5 pt-5 border-t border-white/10">
+              <span class="text-xs text-slate-500 mr-1">尺寸对比</span>
+              <button type="button" data-size="new" class="size-btn active border border-white/10 rounded-full px-3 py-1.5 bg-white/[0.03] text-slate-400 text-[11px] transition-colors">v2 大头 150px</button>
+              <button type="button" data-size="old" class="size-btn border border-white/10 rounded-full px-3 py-1.5 bg-white/[0.03] text-slate-400 text-[11px] transition-colors">v1 原版 85px</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="fade-up pt-16 md:pt-20">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="glass-panel rounded-2xl p-5">
+          <div class="w-10 h-10 rounded-xl bg-neonPink/10 border border-neonPink/30 grid place-items-center text-neonPink mb-4"><i class="fa-solid fa-heart"></i></div>
+          <h3 class="font-bold text-white text-sm mb-2">自然日常</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">呼吸浮动、自然眨眼，随机比心、托腮思考、吃点心、害羞与挥手。</p>
+        </div>
+        <div class="glass-panel rounded-2xl p-5">
+          <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-400/30 grid place-items-center text-neonCyan mb-4"><i class="fa-solid fa-hand-pointer"></i></div>
+          <h3 class="font-bold text-white text-sm mb-2">点击互动</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">鼠标靠近会惊讶并轻微跟随，摸头触发弹跳、歪头、欢呼等随机反应。</p>
+        </div>
+        <div class="glass-panel rounded-2xl p-5">
+          <div class="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-400/30 grid place-items-center text-purple-300 mb-4"><i class="fa-solid fa-bolt"></i></div>
+          <h3 class="font-bold text-white text-sm mb-2">状态联动</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">AI 运行时专注工作，任务完成后欢呼，长时间静置会困倦打盹。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="install" class="fade-up pt-20 md:pt-24 scroll-mt-6">
+      <div class="mb-8">
+        <p class="mono text-xs text-neonCyan mb-2">// ONE-CLICK SETUP</p>
+        <h2 class="font-display text-2xl md:text-3xl font-bold text-white">下载、检测、安装，三步完成</h2>
+      </div>
+      <div class="glass-panel rounded-3xl p-6 md:p-8 grid grid-cols-1 lg:grid-cols-[1.25fr_.75fr] gap-8">
+        <div class="space-y-6">
+          <div class="flex gap-4">
+            <span class="mono text-neonPink text-sm font-semibold shrink-0">01</span>
+            <div><h3 class="text-sm font-bold text-white mb-1">解压并运行安装器</h3><p class="text-xs text-slate-400 leading-relaxed">打开下载的 ZIP，运行其中的 YuzuhaPet-Setup.exe，全部素材已内置，无需联网下载。</p></div>
+          </div>
+          <div class="flex gap-4">
+            <span class="mono text-neonPink text-sm font-semibold shrink-0">02</span>
+            <div><h3 class="text-sm font-bold text-white mb-1">核对 TRAE / Codex 路径</h3><p class="text-xs text-slate-400 leading-relaxed">安装器会自动检测，也可以手动指定。勾选目标后开始安装，改动前会自动备份。</p></div>
+          </div>
+          <div class="flex gap-4">
+            <span class="mono text-neonPink text-sm font-semibold shrink-0">03</span>
+            <div><h3 class="text-sm font-bold text-white mb-1">重启或刷新后使用</h3><p class="text-xs text-slate-400 leading-relaxed">TRAE 重启客户端后生效；Codex 在「设置 → Pets」刷新并选择「浮波柚叶」，或输入 /pet 召唤。</p></div>
+          </div>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-black/20 p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2"><i class="fa-solid fa-rotate-left text-neonCyan"></i>随时可回滚</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">运行包内 YuzuhaPet-Rollback.cmd，或在安装器里切换为回滚。客户端升级后若桌宠丢失，重新安装即可。</p>
+          </div>
+          <a href="./yuzuha-pet-setup.zip" download class="mt-6 block w-full py-3 rounded-xl bg-neonPink/15 border border-neonPink/40 text-pink-200 text-xs font-bold text-center hover:bg-neonPink/25 transition-colors">
+            <i class="fa-solid fa-download mr-1.5"></i>下载安装包 · 14.96 MiB
+          </a>
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-600 leading-relaxed mt-4 text-center">安装器会修改 TRAE 悬浮球页面并写入 Codex 宠物目录，请在安装界面核对检测路径。</p>
+    </section>
+  </main>
+
+  <footer class="relative z-10 border-t border-white/5 py-8 text-center px-5">
+    <p class="text-xs text-slate-600 mono">浮波柚叶 · QUANTUM WORKSHOP &nbsp;—&nbsp; <a href="../../index.html" class="hover:text-neonPink transition-colors">aozakining · CYBER NEXUS</a></p>
+  </footer>
+
+  <script>
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.fade-up').forEach(el => io.observe(el));
+
+    const names = ['idle', 'calm', 'happy', 'surprised', 'sleepy', 'wink', 'shy', 'angry', 'star', 'wave', 'think', 'busy', 'cheer', 'eat'];
+    const labels = { idle:'默认', calm:'微笑闭眼', happy:'开心', surprised:'惊讶', sleepy:'困倦', wink:'眨眼比心', shy:'害羞', angry:'鼓腮', star:'星星眼', wave:'挥手', think:'思考', busy:'工作中', cheer:'欢呼', eat:'吃点心' };
+    const stage = document.getElementById('stage');
+    const face = document.getElementById('face');
+    const pose = document.getElementById('pose');
+    const motion = document.getElementById('motion');
+    const frames = [...document.querySelectorAll('.face img')];
+    const grid = document.getElementById('grid');
+    let current = 'idle';
+    let manualUntil = 0;
+    let lastMove = 0;
+    let pokeUntil = 0;
+    let lastPoke = 'idle';
+
+    function setFrame(name) {
+      if (!frames.some(img => img.id === name)) return;
+      frames.forEach(img => { img.hidden = img.id !== name; });
+      [...grid.children].forEach(button => {
+        const active = button.dataset.frame === name;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      current = name;
+    }
+
+    names.forEach(name => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'tile' + (name === 'idle' ? ' active' : '');
+      button.dataset.frame = name;
+      button.setAttribute('aria-pressed', String(name === 'idle'));
+      button.setAttribute('aria-label', '预览' + labels[name]);
+      button.innerHTML = '<img src="./assets/' + name + '.png" alt="" loading="lazy"><span>' + labels[name] + '</span>';
+      button.addEventListener('click', () => {
+        manualUntil = performance.now() + 4000;
+        setFrame(name);
+        playPose(name === 'wave' || name === 'shy' ? 'wobble' : name === 'cheer' || name === 'star' ? 'bounce' : 'tiltL', 700);
+      });
+      grid.appendChild(button);
+    });
+
+    const POSES = {
+      squish: [{ transform:'scale(1,1)' }, { transform:'scale(1.09,.90)', offset:.25 }, { transform:'scale(.94,1.06)', offset:.6 }, { transform:'scale(1,1)' }],
+      bounce: [{ transform:'translateY(0)' }, { transform:'translateY(-10px) rotate(-3deg)', offset:.28 }, { transform:'translateY(0) rotate(2deg)', offset:.54 }, { transform:'translateY(-6px) rotate(-2deg)', offset:.78 }, { transform:'translateY(0)' }],
+      wobble: [{ transform:'rotate(-5deg)' }, { transform:'rotate(5deg)', offset:.25 }, { transform:'rotate(-5deg)', offset:.5 }, { transform:'rotate(5deg)', offset:.75 }, { transform:'rotate(-5deg)' }],
+      tiltL: [{ transform:'rotate(0deg)' }, { transform:'rotate(-6deg)', offset:.42 }, { transform:'rotate(0deg)' }]
+    };
+
+    function playPose(name, duration) {
+      pose.animate(POSES[name], { duration, easing:'ease-in-out' });
+    }
+
+    function poke() {
+      const pool = ['surprised', 'star', 'wink', 'shy', 'happy', 'cheer', 'angry', 'eat', 'wave', 'think'].filter(name => name !== lastPoke);
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      lastPoke = pick;
+      pokeUntil = performance.now() + 1700;
+      manualUntil = pokeUntil;
+      setFrame(pick);
+      playPose('squish', 420);
+      setTimeout(() => playPose(pick === 'cheer' || pick === 'star' ? 'bounce' : 'wobble', 720), 380);
+      setTimeout(() => setFrame('happy'), 1050);
+      setTimeout(() => {
+        setFrame('idle');
+        pokeUntil = 0;
+        manualUntil = 0;
+      }, 1700);
+    }
+
+    stage.addEventListener('pointermove', event => {
+      if (event.pointerType === 'touch') return;
+      const rect = stage.getBoundingClientRect();
+      const dx = (event.clientX - rect.left - rect.width / 2) / (rect.width / 2);
+      const dy = (event.clientY - rect.top - rect.height / 2) / (rect.height / 2);
+      face.style.transform = 'translate(' + (dx * 7).toFixed(1) + 'px,' + (dy * 5).toFixed(1) + 'px)';
+      lastMove = performance.now();
+      manualUntil = 0;
+      if (performance.now() > pokeUntil && current !== 'surprised') {
+        setFrame('surprised');
+        playPose('tiltL', 300);
+      }
+    });
+    stage.addEventListener('pointerleave', () => {
+      face.style.transform = '';
+      lastMove = performance.now() - 1200;
+    });
+    stage.addEventListener('click', poke);
+    stage.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        poke();
+      }
+    });
+
+    document.querySelectorAll('.size-btn').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('.size-btn').forEach(item => item.classList.remove('active'));
+      button.classList.add('active');
+      const isOld = button.dataset.size === 'old';
+      motion.classList.toggle('old', isOld);
+      document.getElementById('actual').textContent = isOld ? 'V1 · ABOUT 85 PX' : 'V2 · ABOUT 150 PX';
+    }));
+
+    setInterval(() => {
+      const now = performance.now();
+      if (now < manualUntil || now < pokeUntil) return;
+      if (now - lastMove < 900) setFrame('surprised');
+      else if (now - lastMove > 20000) setFrame('sleepy');
+      else if (now - lastMove > 1400 && current === 'surprised') setFrame('idle');
+    }, 400);
+
+    setInterval(() => {
+      if (performance.now() < manualUntil || performance.now() - lastMove < 1400) return;
+      const pool = ['wink', 'think', 'eat', 'shy', 'wave', 'star', 'happy', 'calm'];
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      setFrame(pick);
+      playPose(pick === 'wave' || pick === 'shy' ? 'wobble' : 'tiltL', 700);
+      setTimeout(() => {
+        if (current === pick && performance.now() >= manualUntil) setFrame('idle');
+      }, 1900);
+    }, 8500);
+  </script>
+</body>
+</html>
