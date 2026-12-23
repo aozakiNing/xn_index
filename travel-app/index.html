@@ -12,7 +12,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-<script src="./qrcode.min.js"></script>
 <script>
   tailwind.config = {
     theme: {
@@ -44,8 +43,6 @@
   .orb-b{ width:460px; height:460px; background:radial-gradient(circle,var(--neon-cyan),transparent 70%); bottom:-140px; right:-120px; animation-delay:-6s; }
   @keyframes floatOrb{ 0%{transform:translate(0,0) scale(1)} 100%{transform:translate(30px,-24px) scale(1.12)} }
   .brand-text{ background:linear-gradient(100deg,#d8f3e6 0%,#7fe0b6 45%,var(--neon-cyan) 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
-  .btn-glow{ box-shadow:0 10px 40px -10px rgba(74,157,127,.75); transition:transform .2s ease, box-shadow .2s ease; }
-  .btn-glow:hover{ transform:translateY(-3px); box-shadow:0 18px 50px -10px rgba(74,157,127,.95); }
   .feat-card{ transition:transform .25s ease, border-color .25s ease, background .25s ease; }
   .feat-card:hover{ transform:translateY(-6px); border-color:rgba(74,157,127,.6); background:rgba(74,157,127,.07); }
   .shot-wrap{ transition:transform .3s ease; }
@@ -53,9 +50,6 @@
   .fade-up{ opacity:0; transform:translateY(18px); transition:opacity .7s ease, transform .7s ease; }
   .fade-up.in{ opacity:1; transform:translateY(0); }
   .mono{ font-family:'JetBrains Mono',monospace; }
-  .qr-box{ width:184px; height:184px; padding:9px; border-radius:14px; background:#fff; display:grid; place-items:center; }
-  .qr-box img, .qr-box canvas{ display:block; }
-  .qr-box--empty{ background:rgba(255,255,255,.03); border:1px dashed rgba(255,255,255,.16); }
 </style>
 </head>
 <body class="min-h-screen">
@@ -90,17 +84,13 @@
       一款本地优先的旅行记录 App：照片、视频、语音、文字随手记，按旅行归档，规划点位与地图足迹，做游记、导出分享。无需登录，数据都留在你自己的手机里。<br>
       <span class="text-slate-600 text-xs">AI 排版与语音转文字为可选功能，需在设置里自配 OpenAI 兼容接口。</span>
     </p>
-    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-      <a href="./xingji-trace-v0.30.1.apk" download
-         class="btn-glow inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-leaf hover:bg-emerald-500 text-white font-bold text-sm">
-        <i class="fa-solid fa-download"></i> 下载 APK · v0.30.1
-      </a>
+    <div class="flex items-center justify-center">
       <a href="#features"
          class="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 font-semibold text-sm transition-colors">
         了解功能 <i class="fa-solid fa-arrow-down"></i>
       </a>
     </div>
-    <p class="mono text-[11px] text-slate-600 mt-4">Android 8.0+ · 6.01 MiB · 可覆盖安装本站旧版</p>
+    <p class="mono text-[11px] text-slate-600 mt-4">Android 8.0+ · 内测版本</p>
   </section>
 
   <section class="max-w-3xl mx-auto px-6 pb-10" aria-labelledby="whats-new">
@@ -111,50 +101,6 @@
         <li>素材库新增三列网格，可长按多选。游记书架支持从已结束的旅行开始创作，五种本地版式无需联网。</li>
         <li>修复快速切换“游记”和“旅行”时页面停在中间的问题。旅行详情中的批量删除会单独确认所选记录。</li>
       </ul>
-    </div>
-  </section>
-
-  <!-- 扫码下载 -->
-  <section class="fade-up pt-14 md:pt-20">
-    <div class="glass-panel rounded-3xl p-6 md:p-10">
-      <div class="text-center mb-8">
-        <p class="mono text-xs text-leaf mb-2">// SCAN TO DOWNLOAD</p>
-        <h2 class="font-display text-xl md:text-2xl font-bold text-white">扫码下载</h2>
-        <p class="text-xs text-slate-500 mt-2">用手机扫码安装，或直接点击下方按钮下载</p>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
-
-        <!-- Android -->
-        <div class="rounded-2xl border border-leaf/30 bg-leaf/5 p-6 text-center">
-          <div class="inline-flex items-center gap-2 font-bold text-white text-sm mb-4">
-            <i class="fa-brands fa-android text-leaf text-lg"></i> Android
-          </div>
-          <div id="qr-android" class="qr-box mx-auto mb-4" aria-label="Android 下载二维码"></div>
-          <p class="mono text-[11px] text-slate-400 mb-4">v0.30.1 · Android 8.0+</p>
-          <a href="./xingji-trace-v0.30.1.apk" download
-             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-leaf hover:bg-emerald-500 text-white text-xs font-bold transition-colors">
-            <i class="fa-solid fa-download"></i> 直接下载 APK
-          </a>
-        </div>
-
-        <!-- iOS -->
-        <div class="rounded-2xl border border-white/10 bg-white/[.02] p-6 text-center">
-          <div class="inline-flex items-center gap-2 font-bold text-white text-sm mb-4">
-            <i class="fa-brands fa-apple text-slate-300 text-lg"></i> iOS
-          </div>
-          <div class="qr-box qr-box--empty mx-auto mb-4 grid place-items-center text-center">
-            <div>
-              <i class="fa-solid fa-hourglass-half text-2xl text-slate-600 mb-2"></i>
-              <p class="text-xs text-slate-500">敬请期待</p>
-            </div>
-          </div>
-          <p class="mono text-[11px] text-slate-600 mb-4">App Store 版本筹备中</p>
-          <span class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-500 text-xs font-bold cursor-not-allowed">
-            <i class="fa-brands fa-apple"></i> 敬请期待
-          </span>
-        </div>
-
-      </div>
     </div>
   </section>
 
@@ -277,25 +223,6 @@
     entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
   }, { threshold: 0.08 });
   document.querySelectorAll('.fade-up').forEach(el => io.observe(el));
-
-  // Android 下载二维码
-  const apkUrl = new URL('./xingji-trace-v0.30.1.apk', location.href).href;
-  const qrAndroid = document.getElementById('qr-android');
-  if (qrAndroid) {
-    if (window.QRCode) {
-      new QRCode(qrAndroid, {
-        text: apkUrl,
-        width: 164,
-        height: 164,
-        colorDark: '#0b1220',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.M
-      });
-    } else {
-      qrAndroid.innerHTML = '<p class="text-[10px] leading-snug text-slate-600 break-all px-2"></p>';
-      qrAndroid.firstChild.textContent = apkUrl;
-    }
-  }
 </script>
 </body>
 </html>
