@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#060913">
-<title>那就让她们抱憾终身 · 在线预览</title>
+<title>公开小说 · 在线预览</title>
 <style>
 :root{
   --bg:#060913;
@@ -406,7 +406,7 @@ function getDB(){
   return DB;
 }
 function chapterURL(i,c){
-  return 'chapters/'+('0000'+c).slice(-4)+'.json';
+  return 'chapters/'+i+'/'+('0000'+c).slice(-4)+'.json';
 }
 function thumbURL(u){
   if(!u)return '';
@@ -599,13 +599,15 @@ function showHome(my){
       var pct=a.count?Math.round(rc/a.count*100):0;
       var pr=PROG[a.i];
       var meta=pr?('读至第 '+pr.c+' 篇'):(rc?('已读 '+rc+' 篇'):'尚未开始');
-      return '<a class="album" href="#/a/'+a.i+'">'+
+      var href=a.count<=1?('#/a/'+a.i+'/1'):('#/a/'+a.i);
+      var by=a.author?esc(a.author)+' · ':'';
+      return '<a class="album" href="'+href+'">'+
         '<div class="cover">'+(a.cover?coverImg(a.cover):'<div class="noimg">'+esc(a.title.slice(0,2))+'</div>')+
-        '<span class="a-count">'+a.count+' 篇</span>'+
+        '<span class="a-count">'+(a.count<=1?'短篇':a.count+' 篇')+'</span>'+
         (a.pub?'<span class="a-count" style="right:auto;left:10px;color:#6ee7b7;border-color:rgba(16,185,129,.45)">公开</span>':'')+
         '</div>'+
         '<div class="a-body"><h3>'+esc(a.title)+'</h3>'+
-        '<p class="a-meta">'+meta+(rc?' · '+pct+'%':'')+'</p>'+
+        '<p class="a-meta">'+by+meta+(rc?' · '+pct+'%':'')+'</p>'+
         '<div class="a-progress"><i style="width:'+pct+'%"></i></div></div></a>';
     }).join('');
 
@@ -623,7 +625,7 @@ function showHome(my){
       '<main class="wrap">'+
         resume+
         recentHtml+
-        '<section><div class="sec-head"><h2>全部专辑</h2><span>ALBUMS</span><div class="line"></div></div>'+
+        '<section><div class="sec-head"><h2>全部作品</h2><span>BOOKS</span><div class="line"></div></div>'+
         '<div class="album-grid">'+cards+'</div></section>'+
       '</main>'+
       '<footer class="foot"><span>仅供在线阅读预览 · 请勿倒卖或用于商业用途</span>'+
@@ -674,7 +676,7 @@ function showTOC(my,a){
       (al.pub?'<div class="notice"><b>免责声明</b>本作品仅供在线预览与个人阅读，版权归原作者及版权方所有。请勿下载、复制、转载、二次上传或用于任何商业用途，严禁倒卖。若喜欢本书，请支持正版；如有侵权，请联系删除。</div>':'')+
       '<div class="toc-tools">'+
         '<div class="field"><span class="ficon">⌕</span>'+
-          '<input id="tq" type="search" placeholder="搜索本专辑章节标题…" autocomplete="off">'+
+          '<input id="tq" type="search" placeholder="搜索本章节标题…" autocomplete="off">'+
           '<button id="tclear" class="mini" type="button" title="清空" hidden>✕</button></div>'+
         '<div class="chips" id="tchips">'+
           '<button class="chip on" data-f="all">全部 '+al.count+'</button>'+
@@ -790,7 +792,7 @@ function renderReader(al,ch){
   app.innerHTML=
     '<div class="readbar">'+
       '<a class="back" href="#/a/'+a+'" title="返回目录">‹</a>'+
-      '<div class="bar-main"><b>'+esc(al.title)+'</b><span>第 '+c+' / '+al.count+' 章</span></div>'+
+      '<div class="bar-main"><b>'+esc(al.title)+'</b><span>'+(al.count<=1?'短篇':'第 '+c+' / '+al.count+' 章')+'</span></div>'+
       '<div class="tools">'+
         '<button id="bt-toc" title="章节目录">目录</button>'+
         '<button id="bt-font" title="字号">Aa</button>'+
@@ -802,7 +804,7 @@ function renderReader(al,ch){
       '<h1>'+esc(ch.t)+'</h1>'+
       '<p class="meta">'+esc(ch.d||'')+(ch.n?' · 约 '+ch.n+' 字':'')+'</p>'+
       '<article id="art">'+(paras||'<p>（无内容）</p>')+'</article>'+
-      '<div class="end">— 第 '+c+' / '+al.count+' 章 · 完 —</div>'+
+      '<div class="end">'+(al.count<=1?'— 全文完 —':'— 第 '+c+' / '+al.count+' 章 · 完 —')+'</div>'+
       (al.pub?'<p class="notice read-note"><b>免责声明</b>仅供在线预览，版权归原作者所有；请勿转载、倒卖或用于商业用途，如有侵权请联系删除。</p>':'')+
     '</main>'+
     '<button id="top" class="topbtn" title="回到顶部">↑</button>'+
@@ -814,7 +816,7 @@ function renderReader(al,ch){
     '<div class="sheet" id="sheet" hidden>'+
       '<div class="sheet-mask" id="mask"></div>'+
       '<div class="sheet-body">'+
-        '<div class="sheet-head"><b>'+esc(al.title)+'</b><span>第 '+c+' / '+al.count+' 章</span>'+
+        '<div class="sheet-head"><b>'+esc(al.title)+'</b><span>'+(al.count<=1?'短篇':'第 '+c+' / '+al.count+' 章')+'</span>'+
           '<button id="closes" title="关闭">✕</button></div>'+
         '<div class="sheet-search"><div class="field small"><span class="ficon">⌕</span>'+
           '<input id="sq" type="search" placeholder="在目录中搜索…" autocomplete="off"></div></div>'+
@@ -937,7 +939,7 @@ function showSearch(my,q){
 
   getDB().then(function(db){
     if(my!==seq)return;
-    document.title='全文检索 · 那就让她们抱憾终身';
+    document.title='全文检索 · 公开小说';
     searchState.limit=60;
 
     var filtersHtml='<button class="chip" data-f="all">全部</button>'+db.albums.map(function(al){
@@ -947,7 +949,7 @@ function showSearch(my,q){
     app.innerHTML=
       '<div class="bar">'+
         '<a class="back" href="#/" title="返回书库">‹</a>'+
-        '<div class="bar-main"><b>全文检索</b><span>'+db.albums.length+' 个专辑 · '+flat.length+' 篇</span></div>'+
+        '<div class="bar-main"><b>全文检索</b><span>'+db.albums.length+' 部作品 · '+flat.length+' 篇</span></div>'+
       '</div>'+
       '<main class="search-wrap">'+
         '<div class="field big"><span class="ficon">⌕</span>'+
@@ -1013,9 +1015,9 @@ function showSearch(my,q){
       if(V.view!=='search')return;
       var q=searchState.q.trim();
       if(!q){
-        hits.innerHTML='<div class="hint"><p>输入关键词，一次搜遍全部专辑的标题与正文。</p>'+
+        hits.innerHTML='<div class="hint"><p>输入关键词，一次搜遍全部作品的标题与正文。</p>'+
           '<div class="suggest"><span>试试</span>'+
-          ['伊莉丝','莉莉丝','原罪','魅惑','诺拉'].map(function(w){
+          ['伊莉丝','莉莉丝','原罪','魅惑','孙橘南'].map(function(w){
             return '<button class="chip" data-q="'+w+'">'+w+'</button>';
           }).join('')+'</div></div>';
         return;
@@ -1133,6 +1135,13 @@ function loadSearchIndex(onPct){
       });
     }
     return pump();
+  }).then(function(data){
+    return fetch('search-extra.json',{cache:'default'}).then(function(r){
+      return r.ok?r.json():{docs:[]};
+    }).catch(function(){return {docs:[]}}).then(function(extra){
+      (extra.docs||[]).forEach(function(row){data.docs.push(row)});
+      return data;
+    });
   }).then(function(data){
     var map={};
     (data.docs||[]).forEach(function(row){
